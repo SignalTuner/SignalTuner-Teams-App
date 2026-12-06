@@ -1,5 +1,57 @@
 # SignalTuner Teams App: DreamHost static hosting
 
+## Analytics deployment (2026-11-30 Eastern)
+
+The authorized analytics rollout rebuilt `dist/dreamhost` with
+`npm run build:dreamhost`, followed by `npm run validate:dreamhost`. Validation
+passed for all 11 files, including the approved Azure API origin and compiled
+`/api/analytics/events` collector. Release `20261201T042943Z` was published to the
+existing `teams.signaltuner.com` site at 2026-12-01 04:29:43 UTC (November 30
+Eastern), after the analytics database/backend prerequisites. All nine public
+asset checksums and six hosting routes were verified; the entry HTML matches
+the prepared hash below. Apache configuration and headers were unchanged.
+No Teams manifest/package update or additional permission is required.
+
+The private verification receipt is
+`%TEMP%\signaltuner-analytics-final-20261130\teams-release-report.json`. Previous
+files are backed up outside the served root at
+`.signaltuner-releases/teams-analytics/20261201T042943Z/previous`. Old hashed
+assets remain available; for rollback restore the matching assets and previous
+HTML, with HTML last. No live invitation, meeting, analysis or credit use was
+initiated during deployment verification.
+
+Run `build:dreamhost` **last** when both builds are needed: `npm run build`
+cleans `dist` and can remove the DreamHost files. Never upload an output directory
+containing only `.htaccess` after that cleanup. Published SHA-256 values:
+
+- `index.html`: `924D962934C436375CBD2BDB1A02D55AAE585CA837B7FABFBFB20D31AA756585`
+- `assets/index-Bg0iWE2d.js`: `903E4739AEBCAAFF8FAC26E86A37B36C13FDBDE7073A5F311B53BB6CC9C35391`
+- `assets/index-BPOk7RnA.css`: `234F773F714EE608FE1FDA506110C90F81730A9329A4724500333A8E6F2D26A3`
+
+The analytics rollout does not change SSO, manifests, app identities, or the
+production origin. Native Teams interaction verification remains separate from
+the verified static deployment.
+
+## Demand-driven bandwidth deployment (2026-11-24)
+
+The approved rollout published `dist/dreamhost` after the production migration
+and backend. All 11 remote files and ten public build hashes match. Nine real
+application routes, JS/CSS MIME, iframe/cache headers, missing/private-resource
+404s and retained old assets passed. The production build and six hosting tests
+passed; the implementation had already passed 33 focused checks.
+
+Previous HTML, Apache configuration and all assets are archived privately at
+`%TEMP%\signaltuner-bandwidth-release-20261124\teams-rollback.zip` with restricted
+access. Hashed assets were uploaded first and HTML switched last atomically;
+old assets remain hosted. Restore matching assets before HTML for rollback.
+See [the full release record](../../signaltuner-back/docs/demand-driven-bandwidth.md)
+for backend/WPF dependencies and remaining native-host verification.
+
+This change requires no new Teams package, manifest, Entra setting or permission.
+The previously prepared 1.0.24 legal-link package is separate; this rollout did
+not submit it or inspect its external submission status. No live meeting, invite,
+analysis or credit use was initiated during verification.
+
 Prepared 2026-10-27 for `https://teams.signaltuner.com` on standard DreamHost
 Apache hosting. The subdomain already exists per the user. No live upload,
 DNS/hosting/Azure/Entra change, database operation or Teams package generation

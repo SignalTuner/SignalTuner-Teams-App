@@ -1,5 +1,114 @@
 # Public Microsoft Teams Store preparation
 
+## Production package 1.0.24: company-domain legal links (2026-11-20)
+
+Generated at the user's request: `appPackage/build/SignalTuner-production-1.0.24.zip`
+(10,702 bytes). SHA-256:
+`8F4495613FB490805BCBA7D011FC1BA40826CF1F1EF3F73D46462ECC48B06389`.
+
+The manifest now references `https://www.signaltuner.com/privacy` and
+`https://www.signaltuner.com/terms`, matching the exact hostname of
+`developer.websiteUrl` (`https://www.signaltuner.com`). This addresses the
+`DeveloperPrivacyUrlOnDifferentDomainThanWebsiteUrl` and
+`DeveloperTermsOfUseUrlOnDifferentDomainThanWebsiteUrl` warnings reported for
+1.0.23. App version and these two legal URLs are the only manifest changes from
+1.0.23. Teams-only schema 1.12, identities, permissions, tab URLs, validDomains,
+descriptions and icons are retained. The source template uses these public legal
+links for both local and production generation. The store preflight checks the
+exact legal URLs to prevent reverting to a different host.
+
+Both public pages and their `/legal/privacy-policy.md` and
+`/legal/terms-of-service.md` documents returned HTTP 200 without authentication.
+The live Markdown matches the website's checked-in legal documents, which in
+turn match the Teams frontend's bundled copies byte-for-byte. Both documents
+explicitly cover Microsoft Teams. No policy text or website source was changed;
+page HTTP checks and document matching do not establish browser rendering.
+
+Production-input/icon preflight, Microsoft's cached public 1.12 schema, exact
+production comparison with 1.0.23, same-host legal URL checks and all three ZIP
+entry hashes passed. The ZIP contains only `manifest.json`, `color.png` and
+`outline.png` at its root, matched against `appPackage/build/production-1.0.24`.
+Earlier packages are preserved; the 1.0.23 ZIP hash still matches its recorded
+value. No dependency, frontend build, backend deployment or production change
+was needed. No secrets or account data were included.
+
+Upload **1.0.24** under **Partner Center > Marketplace offers > Microsoft 365 and
+Copilot > SignalTuner > Packages**. Align any separately stored Partner Center
+privacy/terms URL fields with the two public URLs above. For an independently
+maintained Developer Portal draft, synchronize **Configure > Basic information**
+legal URLs and version. Run Developer Portal/package acceptance validation again
+to confirm the warnings are cleared, then check the installed legal links.
+No portal edit, upload or submission was performed by this task, and Microsoft
+acceptance has not been independently checked. No other SignalTuner project,
+Azure setting or database migration requires a change or release. Rollback
+requires a higher app version; restoring the former legal links can reintroduce
+the warnings. Retain the public website policy routes.
+
+## Teams-only production package 1.0.23 (2026-11-20)
+
+Generated at the user's request: `appPackage/build/SignalTuner-production-1.0.23.zip`
+(10,702 bytes). SHA-256:
+`6A9726BD4B118DA86D77944C933AF57297C23E16D6D24B825FBB76D23E45DB9F`.
+
+The ZIP contains exactly `manifest.json`, `color.png` and `outline.png` at its
+root. All three archived entries were hashed and matched against the validated
+files in `appPackage/build/production-1.0.23`. Production-input/icon preflight,
+Microsoft's cached public 1.12 schema and exact production comparison with 1.0.22
+passed. The prior 1.0.22 ZIP hash still matches its recorded value. No dependency
+was added and no frontend/backend build or deployment was performed for this
+manifest/icon package. Developer Portal validation, live installation and Store
+host availability remain unverified. No upload or submission was performed.
+
+The source manifest now uses Microsoft's published schema **1.12** and app
+version **1.0.23** to keep distribution in Microsoft Teams. Schema 1.13 and later
+make personal tabs available across Outlook and Microsoft 365 by default; there
+is no direct Teams-only host allowlist in schema 1.27. Runtime requirements
+describe actual feature dependencies, rather than arbitrary host exclusions.
+Do not add an unused dependency to hide the app from other hosts.
+
+The only capability field removed is `meetingExtensionDefinition.supportsStreaming`,
+which was already `false` and is unavailable in 1.12. Personal and meeting tabs,
+meeting contexts, bot/SSO identities, RSC permissions, URLs, domains, icons and
+descriptions are preserved. TeamsJS and other dependencies are unchanged.
+Both local and production generation use `appPackage/manifest.json`.
+The store preflight now checks the Teams-only schema version and URL to prevent
+an accidental upgrade from expanding host availability again.
+
+Validation passed: production-input/icon preflight; local and production manifests
+rendered only in memory against Microsoft's freshly downloaded 1.12 schema using
+the existing Ajv 6/Draft-04 validator; exact production comparison with 1.0.22
+allowing only schema URL/version, app version and removal of disabled streaming;
+and all three `npm run test:meeting-invitations` checks. No dependency was added.
+These checks do not establish Store acceptance or live installation behavior.
+
+This app uses personal and group-chat/meeting scopes, with no team/channel scope.
+The Store's 1.25 minimum for channel-enabled apps therefore does not apply. Reassess
+the schema and host strategy before adding channel capabilities or fields newer
+than 1.12.
+
+The existing 1.0.22 and earlier ZIPs remain unchanged and still declare schema
+1.27. **Use the generated 1.0.23 ZIP for this correction.** Validate it in
+Developer Portal and upload it under
+**Partner Center > Marketplace offers > Microsoft 365 and Copilot >
+SignalTuner > Packages** before this change can affect the Store submission.
+Do not resubmit 1.0.22 expecting Teams-only behavior. Keep the listing focused on
+Microsoft Teams and explain the schema change in certification notes; confirm
+the new package's host availability with Microsoft during review.
+
+Verify personal-tab sign-in, meeting installation, meeting tabs/side panel,
+participant loading and invitations in Teams with the new package. Existing
+installations and catalog propagation have not been checked. This narrows intended
+host availability; it is not an API, authentication or database contract change
+and is not a server authorization boundary. No other SignalTuner project, Azure
+setting, backend/website deployment or SQL migration is required. For rollback,
+restore the prior schema/disabled streaming field in a higher app version and
+reassess the cross-client description/screenshot requirements.
+
+References: [Microsoft TeamsJS version and host guidance](https://learn.microsoft.com/en-us/microsoftteams/platform/tabs/how-to/using-teams-client-library),
+[published 1.12 schema](https://developer.microsoft.com/en-us/json-schemas/teams/v1.12/MicrosoftTeams.schema.json),
+[runtime requirements](https://learn.microsoft.com/en-us/microsoftteams/platform/m365-apps/specify-runtime-requirements),
+and [Store manifest requirements](https://learn.microsoft.com/en-us/microsoftteams/platform/concepts/deploy-and-publish/appsource/prepare/teams-store-validation-guidelines#uses-of-latest-app-manifest-schema).
+
 ## Production package 1.0.22 (2026-11-06)
 
 Generated at the user's request: `appPackage/build/SignalTuner-production-1.0.22.zip`

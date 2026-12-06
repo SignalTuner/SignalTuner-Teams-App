@@ -390,3 +390,24 @@ schema, permissions or configuration are required; until rollout completes only
 the scalar point may appear. Each component remains independently reversible.
 See `../signaltuner-back/docs/remote-analysis-live.md` for the complete deployment
 impact and verification checklist. No deployment was performed.
+
+## Demand-driven bandwidth
+
+Telemetry views now renew authorized SignalR demand while visible and show independent bandwidth freshness. See [the shared implementation and rollout guide](../signaltuner-back/docs/demand-driven-bandwidth.md). The migration is applied and confirmed, and the production backend is deployed. See the guide for client release status and remaining real-host verification.
+
+
+### Network status summaries (2026-11-24)
+
+Telemetry summaries show status labels without the extra download/upload values,
+last-measured times or freshness messages beneath them. An unavailable network
+label becomes **Loading** only after the existing authorized viewer request is
+accepted. A known network status remains visible; a known offline desktop does
+not become Loading. The initial wait ends after 90 seconds if no status arrives;
+heartbeats do not extend it. Hiding, disconnecting, changing targets or leaving
+the view clears the pending state; a successful new request restores it.
+Detailed analysis measurements and reports keep their existing values.
+This uses the existing backend/WPF 3.0.10.0 contracts without schema, permission,
+manifest, Azure configuration or desktop-package changes. See the backend's
+`docs/demand-driven-bandwidth.md` for validation and release status.
+
+Published and publicly verified on 2026-11-24 at 19:25 UTC. Reload the tab/app; no new Teams package submission is needed.

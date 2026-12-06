@@ -1,6 +1,8 @@
-import { useState, type MouseEvent } from "react";
+import { useContext, useState, type MouseEvent } from "react";
 import { app } from "@microsoft/teams-js";
 import { useExternalCommerce } from "./TeamsHostProvider";
+import { ActivationContext } from "./TemporaryActivationCode";
+import { trackDownload } from "./analyticsClient";
 
 const desktopDownloads = [
   { platform: "Windows", url: "https://www.signaltuner.com/downloads/windows/SignalTuner.appinstaller" },
@@ -20,6 +22,7 @@ function getDesktopPlatform(): string | null {
 }
 
 export function useDesktopClientLinks() {
+  const { apiBaseUrl, token } = useContext(ActivationContext);
   const allowCommerce = useExternalCommerce();
   // Host context controls visibility; user agent only selects a desktop installer.
   const detectedPlatform = allowCommerce ? getDesktopPlatform() : null;
@@ -28,11 +31,13 @@ export function useDesktopClientLinks() {
     ? [preferredDownload, ...desktopDownloads.filter(download => download !== preferredDownload)] : desktopDownloads;
   const [externalLinkFailed, setExternalLinkFailed] = useState(false);
   const handleExternalLink = async (event: MouseEvent<HTMLAnchorElement>) => {
-    // Preserve modified clicks and a user-initiated fallback if Teams rejects navigation.
-    if (externalLinkFailed || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
     const url = event.currentTarget.href;
-    try { await app.openLink(url); }
+    const platform = desktopDownloads.find(download => download.url === url)?.platform;
+    const record = () => { if (platform) trackDownload(apiBaseUrl, token, "teams", platform); };
+    // Preserve modified clicks and a user-initiated fallback if Teams rejects navigation.
+    if (externalLinkFailed || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) { record(); return; }
+    event.preventDefault();
+    try { await app.openLink(url); record(); }
     catch { setExternalLinkFailed(true); }
   };
   return { allowCommerce, preferredDownload, downloads, externalLinkFailed, handleExternalLink,

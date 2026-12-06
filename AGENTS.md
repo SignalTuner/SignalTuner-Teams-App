@@ -12,6 +12,7 @@ The current project map is:
 | Component | Current local path | Product responsibility | Primary technology / source of truth |
 |---|---|---|---|
 | SignalTuner WPF local client | `C:\Users\georg\source\repos\SignalTuner` | Windows endpoint telemetry collection, local diagnostics, activation, and desktop behavior | WPF on .NET Framework 4.7.2; this repository owns Windows-client behavior |
+| SignalTuner macOS desktop client | `C:\Users\georg\source\repos\SignalTuner-MacOS` | macOS endpoint telemetry, diagnostics, activation, and desktop behavior | macOS client source of truth; reference-only checkout on this Windows PC |
 | SignalTuner backend | `C:\Users\georg\source\repos\signaltuner-back` | APIs, authentication enforcement, database access, server-side business rules, background services, and SignalR | .NET 10 Web API with MySQL; this repository owns API and database implementation |
 | SignalTuner website frontend | `C:\Users\georg\source\repos\signaltuner-front` | Public website and browser dashboard | React SPA; this repository owns browser-specific presentation and interaction |
 | SignalTuner service-status SEO frontend | `C:\Users\georg\source\repos\is-service-down` | SEO-friendly public service-status/front-door experience that should share style, messaging patterns, and browser functionality with the website where applicable | React SPA / Create React App; this repository owns SEO-oriented public status pages and domain-specific frontend behavior |
@@ -20,9 +21,19 @@ The current project map is:
 
 The project map may expand. When another SignalTuner client, service, website, integration, deployment project, or shared package is discovered, evaluate whether it belongs in this map and tell the user when the shared documentation should be updated.
 
+### macOS reference checkout on Windows
+
+The macOS repository is `https://github.com/SignalTuner/SignalTuner-MacOS`.
+Its checkout is included in this workspace for reading and cross-project reference
+only. Do not edit its files (including documentation or `AGENTS.md`), install
+dependencies, build, run, package, sign, or publish the macOS project on this
+Windows PC. Implementation work belongs in the macOS development environment.
+Maintain the local project map and this restriction in the six writable sibling
+repositories; leave the macOS checkout unchanged.
+
 ### Local path maintenance
 
-The paths above are operational development metadata and must remain synchronized across all six `AGENTS.md` files and `SignalTuner.code-workspace`.
+The paths above are operational development metadata and must remain synchronized across the six writable sibling `AGENTS.md` files and `SignalTuner.code-workspace`. The reference-only macOS checkout is excluded from documentation edits on this Windows PC.
 
 When any SignalTuner project is moved, renamed, cloned to a new canonical location, or otherwise changes its local directory:
 
@@ -110,6 +121,7 @@ Use these ownership rules:
 | Canonical MySQL schema and database migrations | `C:\Users\georg\source\repos\signaltuner-back\database` |
 | Personal service monitoring selections | Backend `UserServiceSelections`, shared by the website and WPF for the same account; legacy team `ServiceSelections` remain separate |
 | Windows telemetry collection and desktop behavior | SignalTuner WPF local client |
+| macOS telemetry collection and desktop behavior | SignalTuner macOS desktop client; read-only reference on this Windows PC |
 | Browser-specific UI and routing | SignalTuner website frontend |
 | SEO-friendly public status/front-door pages and domain-specific public website variants | SignalTuner service-status SEO frontend, aligned with SignalTuner website frontend style and shared browser functionality |
 | Teams context, Teams manifests, Teams-specific UI, and Teams SSO initiation | SignalTuner Microsoft Teams app |
@@ -217,7 +229,7 @@ SignalTuner components may be deployed or installed independently. Design shared
 - Prefer adding before removing.
 - Prefer optional fields with safe defaults over immediate renames/removals.
 - Keep old API routes or fields during a documented transition when released clients still depend on them.
-- Do not assume the WPF client, website, service-status SEO frontend, Teams app, Zoom app, and backend can be deployed simultaneously.
+- Do not assume the WPF client, macOS client, website, service-status SEO frontend, Teams app, Zoom app, and backend can be deployed simultaneously.
 - Explicitly identify minimum compatible versions when compatibility changes.
 - For database migrations, distinguish expand, migrate/backfill, and contract/removal phases when appropriate.
 - Avoid destructive changes until all known consumers have migrated.
@@ -471,21 +483,46 @@ SSO changes, migration or Teams package. Missing/purged routing history needs a 
 authenticated bot activity (for example Invite > Load Participants). See the same
 backend document for bounded retries, privacy, validation and rollback.
 
-### Private administrative analytics (local implementation, 2026-11-10)
+### Private administrative analytics (production rollout, 2026-11-30)
 
-The backend owns `GET /api/admin/analytics/overview`; only the website exposes
-`/admin/analytics`, with no public navigation or indexing. Access requires the
-configured immutable `AdminAnalytics:UserId`, an active matching designated account,
-and a server-validated website JWT. Analytics stays disabled until a non-legacy
-`WebsiteJwt:SigningKey` is configured. The optional secret override is shared by
-website/Teams SignalTuner JWT issuance and validation; absent configuration retains
-legacy non-admin behavior. Activating it invalidates old bearer tokens and requires
-an approved coordinated all-instance restart and fresh sign-in. Do not rotate it,
-restore the known legacy key, or deploy as an incidental task step. DS1 desktop
-credentials and Entra validation are unchanged. No schema change or new tracking is
-involved. Metrics explicitly identify incomplete retained-record coverage. See
-`signaltuner-back/docs/admin-analytics.md` for calculations, configuration, tests,
-Azure navigation, rollout and rollback. Implementation does not confirm deployment.
+The backend owns private analytics and its email exclusion list; the website
+exposes `/admin/analytics` and an account-specific navigation item without public
+indexing. Access requires the configured immutable `AdminAnalytics:UserId`, an
+active matching designated account, and a server-validated website JWT. A secure
+`WebsiteJwt:SigningKey` remains required; do not rotate it, restore the known
+legacy key, or change Entra/DS1 authentication as an incidental analytics step.
+
+The user authorized the November 30 analytics rollout. The agent applied and
+verified `20261130_2100_analytics_tracking.sql` (three tables, 84 deletion guards),
+deployed the production backend, and enabled `Analytics__Enabled=true` on Azure
+App Service `signaltuner-back` (no slot, one running instance). The user then
+explicitly confirmed migration success. The unchanged migration is in `applied`;
+canonical `schema.sql` and `SCHEMA_CHANGELOG.md` record the confirmed structure.
+No production SQL was rerun for that promotion. The unrelated Microsoft 365
+migration remains pending; no secret or pricing change occurred.
+
+The website and Teams frontend are live, and signed Windows x86 3.0.11.0 is
+published through the existing stable App Installer feed. Zoom's established
+Development frontend/tunnel serves the updated code; there is no established
+public Production host/listing rollout. Its optional `onSendAppInvitation`
+Marketplace setting remains unverified because browser access was unavailable.
+No new Teams manifest/package or OAuth scope was required. The user deferred
+macOS implementation; the next session should read
+`SignalTuner/MACOS_ANALYTICS_HANDOFF.md` in the Windows repository.
+
+Older clients remain compatible with partial/unknown coverage. Anonymous activity
+cannot always be excluded by email, and historical dates/sources are never
+invented. Downloads count explicit link actions; revenue counts verified live
+payments. macOS download clicks are covered by the browser clients; native macOS
+receipts still require its future release. Preserve additive tables, guards and
+the updated self-deletion routine during rollback.
+
+See `signaltuner-back/docs/admin-analytics.md`, `docs/analytics-rollout.md`, and
+`docs/analytics-production-rollout-20261130.md` in that backend repository for
+contracts, observed deployment/verification, Azure/Zoom settings and rollback.
+Production store reads and rejection probes passed; live UI checks used synthetic
+intercepted responses. A genuine signed-in browser smoke test and installed
+Windows upgrade test were not performed.
 
 ### Zoom app integration (local implementation, 2026-11-10)
 
@@ -520,6 +557,29 @@ publication was performed. The user confirmed that production account sign-in
 opens the local Zoom dashboard after the proxy correction. Meeting enrollment
 and analyses still need manual verification. Testing now uses real production
 history, credits, telemetry and email semantics.
+
+### Demand-driven bandwidth (confirmed schema, 2026-11-24)
+
+WPF owns one demand scheduler: desktop visibility enables fresh throughput cycles
+at 60 seconds, including while signed out. Authorized remote viewers also enable
+cycles; analysis and its 5-second cadence require sign-in. Hidden signed-out
+desktops pause throughput tests. Other monitoring continues. The backend owns
+SignalR viewer authorization, 20-second heartbeat / 60-second leases and
+10-second final-viewer grace, shared across instances through MySQL. Independent
+per-direction BandwidthMeasurements states/timestamps preserve successful values
+and exclude stale bandwidth from normalized network scoring. See
+`signaltuner-back/docs/demand-driven-bandwidth.md` for contracts, deletion coverage,
+tests, compatibility, rollout and host verification. With explicit approval, the
+agent applied and verified `20261124_1200_demand_driven_bandwidth.sql` in production.
+The user then confirmed success and authorized updating the schema records; the
+unchanged migration is under applied and schema.sql reflects its verified structure.
+The production backend, website and Teams frontend are deployed; signed WPF
+3.0.10.0 is published through the stable feed. Zoom frontend deployment remains
+separate and was not requested in this rollout. Native-client lifecycle checks
+remain outstanding; no installed desktop was upgraded. No new Teams package or
+Azure setting is required. See the same document for verification and rollback.
+The unrelated Microsoft 365 monitoring migration remains pending. SEO has no
+authenticated telemetry viewer and needs no application release.
 
 ## Confirmation gates
 

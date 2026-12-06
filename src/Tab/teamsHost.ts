@@ -1,9 +1,17 @@
 import * as teamsJs from "@microsoft/teams-js";
+import { setTelemetryHostVisible } from "./telemetryDemand";
 
 let contextPromise: Promise<teamsJs.app.Context> | null = null;
 
 export function initializeTeams(): Promise<teamsJs.app.Context> {
-  if (!contextPromise) contextPromise = teamsJs.app.initialize().then(() => teamsJs.app.getContext());
+  if (!contextPromise) contextPromise = teamsJs.app.initialize().then(() => {
+    // Host suspension is separate from keyboard focus and browser visibility.
+    try {
+      teamsJs.app.lifecycle.registerBeforeSuspendOrTerminateHandler(async () => { await setTelemetryHostVisible(false); });
+      teamsJs.app.lifecycle.registerOnResumeHandler(() => { setTelemetryHostVisible(true); teamsJs.app.notifySuccess(); });
+    } catch { /* Older hosts use Page Visibility/pagehide and server lease expiry. */ }
+    return teamsJs.app.getContext();
+  });
   return contextPromise;
 }
 

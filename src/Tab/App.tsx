@@ -2,6 +2,7 @@ import ConnectivitySummary from "./ConnectivitySummary";
 import ClientPrompt from "./ClientPrompt";
 import PersonalDashboard from "./PersonalDashboard";
 import DashboardHeader, { SignalTunerLogo, getInitials } from "./DashboardHeader";
+import { useTelemetryDemand } from "./telemetryDemand";
 import { getSignalDisplayStatusFromScore, CompactSignalScoreDisplay, ParticipantTelemetryDetail } from "./ConnectivityPresentation";
 import type { CurrentUser, Issue, TelemetryRecord, SignalScoreTrendResponse } from "./dashboardTypes";
 import { ActivationContext } from "./TemporaryActivationCode";
@@ -437,7 +438,7 @@ async function signInWithEmail(apiBaseUrl: string, email: string, password: stri
   return fetchJson<AuthResponse>(`${apiBaseUrl}/api/User/Login`, {
     method: "POST",
     headers: buildAuthHeaders(null),
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, clientSource: "teams" }),
   });
 }
 
@@ -522,6 +523,7 @@ async function createAccountWithEmail(
   formData.append("FirstName", request.firstName.trim());
   formData.append("LastName", request.lastName.trim());
   formData.append("SmsAlerts", "false");
+  formData.append("ClientSource", "teams");
 
   const result = await fetchJson<{ status?: string; message?: string }>(`${apiBaseUrl}/api/User/AddUser`, {
     method: "POST",
@@ -849,6 +851,8 @@ function asTelemetryRecord(value: unknown): TelemetryRecord | null {
     }
   }
 
+  const metadata = (value as Record<string, unknown>).BandwidthMeasurements ?? (value as Record<string, unknown>).bandwidthMeasurements;
+  if (metadata && typeof metadata === "object") Object.assign(telemetry, { BandwidthMeasurements: metadata });
   return Object.keys(telemetry).length > 0 ? telemetry : null;
 }
 
@@ -2162,6 +2166,7 @@ function Dashboard({
   subscriptionPrompt: SubscriptionPrompt | null;
   themePreference: SignalTunerThemePreference;
 }) {
+  const pendingMeasurements = useTelemetryDemand(apiBaseUrl, sessionToken, dashboard.participants.filter(p => p.userId > 0).map(p => ({ userId: p.userId, scope: "teams", scopeId: String(dashboard.meetingSessionId) })), activePage === "dashboard");
   const [expandedParticipantIds, setExpandedParticipantIds] = React.useState<Set<number>>(() => new Set());
   const [signalScoreTrends, setSignalScoreTrends] = React.useState<Record<number, SignalScoreTrendResponse>>({});
   const [signalScoreTrendLoadingIds, setSignalScoreTrendLoadingIds] = React.useState<Set<number>>(() => new Set());
@@ -2502,7 +2507,7 @@ function Dashboard({
                   </div>
                   <ConnectivitySummary name={getParticipantName(participant)} score={participant.signalScore}
                     overallStatus={participant.overallStatus} hasData={hasData} meetingFallback
-                    workspaceStatus={participant.workspaceStatus} networkStatus={participant.networkStatus} deviceStatus={participant.deviceStatus} />
+                    workspaceStatus={participant.workspaceStatus} networkLoading={hasData && pendingMeasurements.includes(participant.userId)} networkStatus={participant.networkStatus} deviceStatus={participant.deviceStatus} />
                   <div className="participantActions" role="group" aria-label={`Actions for ${getParticipantName(participant)}`}>
                     {hasActiveAnalysisSession ? (
                       <span className="analysisSessionStatus">

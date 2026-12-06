@@ -13,6 +13,7 @@ import { createPersonalApi, signalPresentation, teamsHistory, utcDate, usePerson
 import type { CurrentUser, TelemetryRecord } from "./dashboardTypes";
 import type { ReportAccount } from "./settingsAccount";
 import "./PersonalDashboard.css";
+import { useTelemetryDemand, meetingTargets } from "./telemetryDemand";
 
 type Props = Omit<ComponentProps<typeof SettingsPage>, "user" | "onOpenSupport"> & {
   user: CurrentUser; onSignOut: () => void;
@@ -41,6 +42,7 @@ export default function PersonalDashboard(props: Props) {
   // A signal-read failure or loading state is not evidence that setup is needed.
   const showActivation = !user.clientIsActive && !activationDismissed;
   const refreshConnection = async () => { await Promise.all([account.refresh(), telemetry.refresh()]); };
+  const pendingMeasurements = useTelemetryDemand(apiBaseUrl, token, [{ userId: user.userId, scope: "self" }], page === "dashboard" && !showActivation && !selectedMeeting);
   const history = teamsHistory(meetings.data?.meetings || []);
   if (showActivation) return <main className="pageShell">
     <ClientPrompt activationCodeError={account.error || null} isLoading={account.loading}
@@ -71,7 +73,7 @@ export default function PersonalDashboard(props: Props) {
           </div>
           <ConnectivitySummary name={user.displayName || "you"} score={signal.score} overallStatus={connected ? signal.overall : signal.offline ? "Offline" : null}
             hasData={signal.hasData && connected} workspaceStatus={stringMetric(telemetry.data, "SignalWifiStatus")}
-            networkStatus={stringMetric(telemetry.data, "SignalBandwidthStatus")} deviceStatus={stringMetric(telemetry.data, "SignalSystemStatus")} />
+            networkLoading={connected && pendingMeasurements.includes(user.userId)} networkStatus={stringMetric(telemetry.data, "SignalBandwidthStatus")} deviceStatus={stringMetric(telemetry.data, "SignalSystemStatus")} />
           </PersonalAnalysis>
         </section>
         <MeetingServiceStatus apiBaseUrl={apiBaseUrl} token={token} />
@@ -125,6 +127,7 @@ function HistoricalMeeting({ api, currentUserId, id, apiBaseUrl, token, onClose 
 }) {
   const detail = usePersonalResource<MeetingDetail>(api, `meetings/${encodeURIComponent(id)}`);
   const [expanded, setExpanded] = useState<number | null>(null);
+  const pendingMeasurements = useTelemetryDemand(apiBaseUrl, token, meetingTargets((detail.data?.participants || []).filter(p => p.signal).map(p => p.userId), id));
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -155,7 +158,7 @@ function HistoricalMeeting({ api, currentUserId, id, apiBaseUrl, token, onClose 
             <div className="participantRow"><div className="participantIdentity"><span className="participantAvatar" aria-hidden="true">{getInitials(person.name, person.email)}</span>
               <div><h3 className="participantName">{person.name}</h3><p className="participantEmail">{person.email}</p><span className="participantRole">{person.meetingRole || "Participant"}</span></div></div>
               <ConnectivitySummary name={person.name} score={signal?.signalScore ?? null} overallStatus={signal?.signalOverallStatus ?? null} hasData={hasData}
-                workspaceStatus={signal?.signalWifiStatus ?? null} networkStatus={signal?.signalBandwidthStatus ?? null} deviceStatus={signal?.signalSystemStatus ?? null} />
+                workspaceStatus={signal?.signalWifiStatus ?? null} networkLoading={Boolean(signal) && pendingMeasurements.includes(person.userId)} networkStatus={signal?.signalBandwidthStatus ?? null} deviceStatus={signal?.signalSystemStatus ?? null} />
               <div className="participantActions">{action}</div></div>{panel}</li>;
           return detail.data!.canAnalyze ? <RemoteAnalysisButton key={person.participantId} apiBaseUrl={apiBaseUrl} token={token} targetUserId={person.userId} isSelf={person.userId === currentUserId} targetName={person.name}
             meetingSessionId={detail.data!.meeting.meetingSessionId} expanded={expanded === person.userId}

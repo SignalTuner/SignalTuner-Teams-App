@@ -96,3 +96,16 @@ test("shared telemetry summary retains real scores and independent category stat
   const html = renderToStaticMarkup(React.createElement(Summary, { name: "Synthetic", score: 92, hasData: true, overallStatus: "Healthy", workspaceStatus: null, networkStatus: "Poor", deviceStatus: "Fair" }));
   assert.ok(html.includes("92%") && html.includes(">Unknown<") && html.includes(">Poor<") && html.includes(">Fair<"));
 });
+
+test("network loading waits for a request and never replaces a known or offline status", () => {
+  const props = { name: "Synthetic", score: null, hasData: false, overallStatus: "Online", workspaceStatus: null, networkStatus: "Unavailable", deviceStatus: null };
+  const html = more => renderToStaticMarkup(React.createElement(Summary, { ...props, ...more }));
+  const network = markup => markup.match(/<dt>Network<\/dt><dd[^>]*>([^<]+)<\/dd>/)[1];
+  assert.equal(network(html({})), "Unknown");
+  assert.equal(network(html({ networkLoading: true })), "Loading");
+  assert.equal(network(html({ networkLoading: true, networkStatus: "Healthy", hasData: true })), "Healthy");
+  assert.equal(network(html({ networkLoading: true, overallStatus: "Offline" })), "Unknown");
+  assert.equal(network(html({ meetingFallback: true, hasData: true, score: 92, networkStatus: null, networkLoading: true })), "Loading");
+  assert.equal(network(html({ meetingFallback: true, hasData: true, score: 92, networkStatus: null })), "Unknown");
+  assert.doesNotMatch(html({ networkLoading: true }), /Bandwidth|Download|Upload|Mbps|Testing|Freshness|Last measured/);
+});

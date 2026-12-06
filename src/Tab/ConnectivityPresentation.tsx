@@ -1,3 +1,4 @@
+import { bandwidthText } from "./bandwidthPresentation";
 import type { Issue, TelemetryRecord, SignalScoreTrendResponse } from "./dashboardTypes";
 import deviceCoresIcon from "./assets/device-cores-icon.svg";
 import deviceCpuIcon from "./assets/device-cpu-icon.svg";
@@ -675,8 +676,8 @@ export function ParticipantTelemetryDetail({
     {
       title: "Network",
       metrics: [
-        { label: "Download", icon: networkDownloadIcon, value: formatTelemetryMeasurement(telemetry, ["downloadSpeed", "signal_download_speed", "download_speed", "SignalDownloadSpeed"], " Mbps"), color: getDownloadMetricColor(download) },
-        { label: "Upload", icon: networkUploadIcon, value: formatTelemetryMeasurement(telemetry, ["uploadSpeed", "signal_upload_speed", "upload_speed", "SignalUploadSpeed"], " Mbps"), color: getUploadMetricColor(upload) },
+        { label: "Download", icon: networkDownloadIcon, value: bandwidthText(telemetry, "download"), color: getDownloadMetricColor(download) },
+        { label: "Upload", icon: networkUploadIcon, value: bandwidthText(telemetry, "upload"), color: getUploadMetricColor(upload) },
         { label: "Latency", icon: networkLatencyIcon, value: formatTelemetryMeasurement(telemetry, ["latency", "ping", "signal_latency", "latencyMs", "SignalPing"], " ms"), color: getLatencyMetricColor(latency) },
         { label: "Packet loss", icon: networkPacketLossIcon, value: formatTelemetryMeasurement(telemetry, ["packetLoss", "signal_packet_loss", "packet_loss", "SignalPacketLoss"], "%"), color: getPacketLossMetricColor(packetLoss) },
       ],

@@ -9,10 +9,16 @@ function Check([bool]$condition, [string]$message) {
 }
 $source = Get-Content -LiteralPath (Join-Path $root "appPackage/manifest.json") -Raw -Encoding UTF8
 $manifest = $source | ConvertFrom-Json
+# Schema 1.13+ makes personal tabs available across Microsoft 365 by default.
+# SignalTuner is intentionally distributed as a Teams-only app.
+Check ($manifest.manifestVersion -ceq "1.12") "Teams-only distribution requires manifest schema 1.12; review host availability before upgrading."
+Check ($manifest.'$schema' -ceq "https://developer.microsoft.com/en-us/json-schemas/teams/v1.12/MicrosoftTeams.schema.json") "The schema URL must match the Teams-only manifest version 1.12."
 Check ($manifest.name.short -eq "SignalTuner") "Use SignalTuner without a local/dev/custom suffix."
 Check ($manifest.name.full -eq "SignalTuner") "Use SignalTuner as the full app name, matching the short name and marketplace listing; omit Microsoft product names."
 Check ($manifest.developer.name -eq "SignalTuner Inc.") "Confirm the SignalTuner publisher name."
 Check ($manifest.developer.websiteUrl -eq "https://www.signaltuner.com") "Replace the placeholder publisher website."
+Check ($manifest.developer.privacyUrl -ceq "https://www.signaltuner.com/privacy") "Use the public SignalTuner privacy policy on the same host as the company website."
+Check ($manifest.developer.termsOfUseUrl -ceq "https://www.signaltuner.com/terms") "Use the public SignalTuner terms on the same host as the company website."
 Check ($manifest.description.short.Length -le 80) "Short description exceeds 80 characters."
 Check ($manifest.description.full.Length -le 4000) "Full description exceeds 4000 characters."
 Check ($manifest.webApplicationInfo.id -eq $manifest.bots[0].botId) "Bot and SSO/RSC identities differ."
