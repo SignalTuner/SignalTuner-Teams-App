@@ -13,7 +13,7 @@ function load(name) {
   loaded.require = name => {
     if (/\.(css|svg|png)$/.test(name)) return name;
     if (name.startsWith(".")) {
-      const source = [".tsx", ".ts"].map(ext => path.resolve(path.dirname(filename), name + ext)).find(fs.existsSync);
+      const source = ["", ".tsx", ".ts", ".js"].map(ext => path.resolve(path.dirname(filename), name + ext)).find(fs.existsSync);
       if (source) return load(source);
     }
     return original(name);

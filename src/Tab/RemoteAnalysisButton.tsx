@@ -29,7 +29,7 @@ export const remoteAnalysisLabels: Record<string, string> = {
   Pending: "Waiting for permission on the device", Approved: "Approved — waiting for the device",
   Running: "Five-minute analysis in progress", Completed: "PDF generated",
   Denied: "The device user declined", Cancelled: "Analysis cancelled", Expired: "Request expired",
-  Failed: "Analysis could not finish", NoCredits: "No report allowance is available",
+  Failed: "Analysis could not finish", NoCredits: "Your monthly free analysis + report has been used; wait until next month or view plans",
   Queued: "Waiting to send", Sending: "Submitting to email provider", Accepted: "Accepted by email provider",
   Rejected: "Email provider rejected this copy", Uncertain: "Email acceptance could not be confirmed",
 };
@@ -98,7 +98,7 @@ export default function RemoteAnalysisButton({ apiBaseUrl, token, targetUserId, 
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw Object.assign(new Error(response.status === 401 ? "Sign in again to request an analysis."
-      : response.status === 402 ? "No report allowance is available. Test Analysis remains available on supported connected desktops."
+      : response.status === 402 ? "Your monthly free analysis + report has been used; wait until next month or view plans. Test Analysis remains available on supported connected desktops."
       : response.status === 429 ? analysisRateLimitMessage(data.message)
       : response.status >= 500 ? "Remote analysis is unavailable. Try again shortly."
       : data.message || "Remote analysis is unavailable. Try again shortly."), { status: response.status });
@@ -199,9 +199,9 @@ export default function RemoteAnalysisButton({ apiBaseUrl, token, targetUserId, 
       : labels[requestState || ""] || requestState}
   </span>;
   const creditMessages: Record<string, string> = {
-    Reserved: "One credit is reserved until the report completes. It is returned if analysis fails or is cancelled.",
-    Consumed: "One report credit used. Email retries use no extra report credit.",
-    Released: "The reserved credit was returned.",
+    Reserved: "The report is being prepared.",
+    Consumed: "Report complete. You can retry email delivery.",
+    Released: "The report request ended.",
   };
   const creditMessage = creditMessages[request?.creditState || ""];
   const requestStatus = request && <section aria-live="polite">
@@ -220,7 +220,7 @@ export default function RemoteAnalysisButton({ apiBaseUrl, token, targetUserId, 
   const requestAction = <footer><button type="button" className="meetingAnalyzeButton"
     disabled={busy || (!isSelf && !connected) || Boolean(isActive)} onClick={() => void submit("", {
       requestId: requestId.current, targetUserId, meetingSessionId: meetingSessionId || null,
-    })}>Request analysis · 1 credit</button></footer>;
+    })}>Request analysis</button></footer>;
   const action = <div className="remoteAnalysisAction" onClick={e => e.stopPropagation()}>
     <button type="button" className="meetingAnalyzeButton remoteAnalyzeButton" disabled={targetUserId <= 0}
       onClick={() => setOpen(true)} title={targetUserId <= 0 ? "This participant must sign in to SignalTuner first" : "Request a PDF analysis"}>Analyze</button>

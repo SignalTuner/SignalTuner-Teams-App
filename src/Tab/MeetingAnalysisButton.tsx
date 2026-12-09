@@ -123,7 +123,7 @@ export default function MeetingAnalysisButton({ apiBaseUrl, token, userId, meeti
   return <>
     <div className="meetingAnalysisAction">
       <div className="meetingAnalysisCreditBalance" aria-live="polite" aria-atomic="true">
-        Available credits: <strong>{loadingCredits ? "Loading..." : credits === null ? "Unavailable" : credits.toLocaleString()}</strong>
+        Analysis + report access: <strong>{loadingCredits ? "Loading..." : credits === null ? "Unavailable" : credits > 0 ? "Available" : "Monthly allowance used; view plans"}</strong>
       </div>
       <button type="button" className="meetingAnalyzeButton" disabled={disabled || busy || (!operation && activeIds.length === 0)}
         aria-haspopup={onOpenInTab ? undefined : "dialog"} title={onOpenInTab ? "Open the meeting tab to confirm analysis" : undefined}
@@ -141,9 +141,9 @@ export default function MeetingAnalysisButton({ apiBaseUrl, token, userId, meeti
       </header>
       <p>Connectivity Health Analysis runs for 5 minutes, starting when the user grants permission on the SignalTuner desktop client.</p>
       <p>Upon completion, a Connectivity Health Report will be emailed to you and the analyzed user.</p>
-      <p>Each Connectivity Health Report requires 1 credit.</p>
-      <p>Analysis disrupted by permission denial, cancellation, or disconnection will not deduct credits.</p>
-      <p className="meetingAnalysisAvailable" aria-live="polite" aria-atomic="true">Available credits: <strong>{loadingCredits ? "Loading..." : credits ?? "Unavailable"}</strong></p>
+      <p>Use your monthly free analysis + report, or your active subscription. Each analyzed user uses one allowance. Unused free allowances do not carry over.</p>
+      <p>Existing desktop permission and privacy controls apply.</p>
+      <p className="meetingAnalysisAvailable" aria-live="polite" aria-atomic="true">Analysis + report access: <strong>{loadingCredits ? "Loading..." : credits === null ? "Unavailable" : credits > 0 ? "Available" : "Monthly allowance used; view plans"}</strong></p>
       <fieldset className="meetingAnalysisParticipants" disabled={busy || Boolean(operation)}>
         <legend>Participants</legend>
         {rosterIds.map(id => {
@@ -160,8 +160,8 @@ export default function MeetingAnalysisButton({ apiBaseUrl, token, userId, meeti
         })}
         {!rosterIds.length && <p>No participants are available for analysis.</p>}
       </fieldset>
-      <p className="meetingAnalysisRequired" aria-live="polite" aria-atomic="true">Credits required: <strong>{targetCount}</strong></p>
-      {credits === 0 && <p>No report allowance is available. Test Analysis remains available from your personal dashboard on supported connected desktops.</p>}
+      <p className="meetingAnalysisRequired">Users selected: <strong>{targetCount}</strong></p>
+      {credits === 0 && <p>Your monthly free analysis + report has been used; wait until next month or view plans. Test Analysis remains available from your personal dashboard on supported connected desktops.</p>}
       {targetCount > 1000 && <p role="alert">Meeting analysis supports up to 1000 active participants per run.</p>}
       {operation && <p>The previous submission is unconfirmed. Start meeting analysis will safely confirm that same selection before another analysis can be started.</p>}
       {error && <p role="alert" className="remoteAnalysisError">{error}</p>}

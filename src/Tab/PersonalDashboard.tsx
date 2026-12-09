@@ -109,10 +109,10 @@ export default function PersonalDashboard(props: Props) {
           <div id="personal-account-content" hidden={!accountExpanded}>
           <div className="personalSectionToolbar"><button className="secondaryButton" onClick={() => setPage("settings")}>Settings</button></div>
           {account.error && <p role="alert">{account.error} <button className="textButton" onClick={account.refresh}>Retry account</button></p>}
-          {creditAccount.error && <p role="alert">{creditAccount.error} <button className="textButton" onClick={creditAccount.refresh}>Retry credit balance</button></p>}
+          {creditAccount.error && <p role="alert">{creditAccount.error} <button className="textButton" onClick={creditAccount.refresh}>Refresh subscription</button></p>}
           <dl className="personalAccount"><div><dt>Name</dt><dd>{user.displayName || "Unavailable"}</dd></div><div><dt>Email</dt><dd>{user.email || "Unavailable"}</dd></div>
-            <div><dt>Sign-in identity</dt><dd>{({ teams_sso: "Microsoft Teams", google: "Google", github: "GitHub", email_magic_code: "Email", email: "Email" } as Record<string, string>)[user.authProvider || ""] || "SignalTuner account"}</dd></div><div><dt>Available report credits</dt><dd>{creditAccount.loading ? "Loading…" : credits ?? "Unavailable"}</dd></div>
-            <div><dt>Plan</dt><dd>{creditAccount.data ? creditAccount.data.subscription?.name || "Pay as you go" : user.subscriptionPlan || "Unavailable"}</dd></div>
+            <div><dt>Sign-in identity</dt><dd>{({ teams_sso: "Microsoft Teams", google: "Google", github: "GitHub", email_magic_code: "Email", email: "Email" } as Record<string, string>)[user.authProvider || ""] || "SignalTuner account"}</dd></div><div><dt>Analysis + report access</dt><dd>{creditAccount.loading ? "Loading…" : credits === null ? "Unavailable" : credits > 0 ? "Available" : "Monthly allowance used; view plans"}</dd></div>
+            <div><dt>Plan</dt><dd>{creditAccount.data ? creditAccount.data.subscription?.name || "Free account" : user.subscriptionPlan || "Unavailable"}</dd></div>
             <div><dt>Desktop client</dt><dd>{account.error ? "Unavailable" : connected ? "Connected" : "Disconnected"}</dd></div></dl>
           </div>
         </section>

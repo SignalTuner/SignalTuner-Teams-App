@@ -1,5 +1,9 @@
 # SignalTuner Teams App: DreamHost static hosting
 
+## Seat billing deployment (2026-12-08)
+
+Release 20261208T163607Z is published. Ten files and the public HTML/assets/routes were verified; HTML SHA-256 8e1fedab28e753d78ff4c7f5e65ab09a3a3a2cdd04d95b16cceff3cc672b0ed2. Existing Apache configuration is preserved and private rollback files are under .signaltuner-releases/seat-teams/20261208T163607Z. Actual routes /tabs/home, /tabs/config and /tabs/settings passed. The root /config is intentionally blocked as a sensitive path and is not a Teams route. Backend seat billing was deployed first; plan/entitlements replace credit UI. Native host paid-seat verification remains separate.
+
 ## Analytics deployment (2026-11-30 Eastern)
 
 The authorized analytics rollout rebuilt `dist/dreamhost` with

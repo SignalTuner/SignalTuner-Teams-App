@@ -70,7 +70,7 @@ test("profile hides arbitrary server errors and does not retry mutations", async
 });
 
 test("subscription display distinguishes cancellation, delinquency and unknown state", () => {
-  assert.equal(subscriptionStatus(null), "Pay as you go");
+  assert.equal(subscriptionStatus(null), "Free account");
   assert.equal(subscriptionStatus({ status: "active", cancelAtPeriodEnd: true }), "Ends after this period");
   assert.equal(subscriptionStatus({ status: "past_due" }), "Payment overdue");
   assert.equal(subscriptionStatus({ status: "unknown" }), "Needs attention");

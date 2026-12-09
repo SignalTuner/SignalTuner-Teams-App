@@ -1,4 +1,10 @@
 export type ReportAccount = {
+  paidFeaturesAvailable?: boolean;
+  analysisAvailable?: boolean;
+  freeAnalysesRemaining?: number;
+  freeAnalysisResetsAt?: string;
+  seatBillingEnabled?: boolean;
+  role?: "purchaser" | "member" | "none";
   purchasedCredits: number;
   availableReports: number;
   teamAllocatedCredits?: number;
@@ -48,7 +54,7 @@ export async function saveAccountProfile(apiBaseUrl: string, token: string, user
 }
 
 export function subscriptionStatus(subscription: ReportAccount["subscription"]) {
-  if (!subscription) return "Pay as you go";
+  if (!subscription) return "Free account";
   if (subscription.status === "active") return subscription.cancelAtPeriodEnd ? "Ends after this period" : "Active";
   const labels: Record<string, string> = { canceled: "Canceled", cancelled: "Canceled", past_due: "Payment overdue",
     unpaid: "Payment required", incomplete: "Payment pending", incomplete_expired: "Payment expired",

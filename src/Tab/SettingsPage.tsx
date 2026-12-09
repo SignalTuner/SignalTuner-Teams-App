@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import AppearanceSelector from "./AppearanceSelector";
-import { loadReportAccount, periodDate, subscriptionStatus, type ReportAccount } from "./settingsAccount";
+import { loadReportAccount, subscriptionStatus, type ReportAccount } from "./settingsAccount";
 import "./Settings.css";
-import { ExternalWebsiteLink, PaymentDisclosure, useExternalCommerce } from "./TeamsHostProvider";
+import { ExternalWebsiteLink, useExternalCommerce } from "./TeamsHostProvider";
 
 type SettingsUser = { userId: number; firstName?: string | null; lastName?: string | null; email: string | null; hasPassword?: boolean | null };
 type Feedback = { text: string; error?: boolean } | null;
-const BILLING_PORTAL = "https://billing.stripe.com/p/login/8wMdUQfLt1PjdpK5kk";
 
 export default function SettingsPage({ user, apiBaseUrl, token, themePreference, onThemePreferenceChange,
   onUpdateProfile, onUpdatePassword, validatePassword, onOpenSupport }: {
@@ -53,6 +52,12 @@ export default function SettingsPage({ user, apiBaseUrl, token, themePreference,
     return () => { current = false; clearTimeout(timeout); controller.abort(); };
   }, [apiBaseUrl, token, user.userId, attempt]);
 
+  useEffect(() => {
+    const refresh = () => { if (!document.hidden) setAttempt(value => value + 1); };
+    const timer = window.setInterval(refresh, 30000); window.addEventListener("focus", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, []);
+
   const updateUser = async (event: React.FormEvent) => {
     event.preventDefault();
     if (profilePending.current) return;
@@ -88,8 +93,6 @@ export default function SettingsPage({ user, apiBaseUrl, token, themePreference,
   };
 
   const subscription = account?.subscription;
-  const renewalDate = periodDate(subscription?.renewalDate);
-  const monthlyActive = subscription?.status === "active";
   const message = (value: Feedback) => value && <p className={`settings-message${value.error ? " settings-message--error" : ""}`} role={value.error ? "alert" : "status"}>{value.text}</p>;
 
   return <section className="settings-page" aria-labelledby="settings-heading">
@@ -106,40 +109,20 @@ export default function SettingsPage({ user, apiBaseUrl, token, themePreference,
       <section className="settings-card settings-account" aria-labelledby="settings-account-heading" aria-busy={loading}>
         <div className="settings-section-heading">
           <div><h2 id="settings-account-heading">Account overview</h2><p>Everything you need for your next Connectivity Health Report.</p></div>
-          <button type="button" className="settings-button settings-button--quiet" disabled={loading} onClick={() => setAttempt(value => value + 1)}>{loading ? "Refreshing..." : "Refresh balance"}</button>
+          <button type="button" className="settings-button settings-button--quiet" disabled={loading} onClick={() => setAttempt(value => value + 1)}>{loading ? "Refreshing..." : "Refresh subscription"}</button>
         </div>
-        {loading && <p role="status" className="settings-loading">Loading your report allowance...</p>}
+        {loading && <p role="status" className="settings-loading">Loading your subscription...</p>}
         {accountError && <div className="settings-account-error"><p role="alert">{accountError}</p><button type="button" className="settings-button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
         {account && <>
-          <div className="settings-account-grid">
-            <div className="settings-credit-summary">
-              <p className="settings-metric-label">{allowCommerce ? "Credit balance" : "Available credits"}</p>
-              <p className="settings-credit-value">{(allowCommerce ? account.purchasedCredits : account.availableReports).toLocaleString()} <span>{allowCommerce ? "credits" : "reports"}</span></p>
-              <p>Each report uses one unit of your report allowance.</p>
-              <p>{account.teamAllocatedCredits || 0} allocated team credits &middot; {account.teamFundAvailable || 0} general fund credits available</p>
-              {account.availableReports === 0 && <p>No report allowance is available. Test Analysis remains available on supported connected desktops.</p>}
-              {allowCommerce && <div className="settings-actions">
-                <ExternalWebsiteLink className="settings-button" href="https://www.signaltuner.com/team">Manage team credits on website</ExternalWebsiteLink>
-                <ExternalWebsiteLink className="settings-button settings-button--primary settings-add-credits" href="https://www.signaltuner.com/plans">Buy credits on website</ExternalWebsiteLink>
-              </div>}
-            </div>
-            {allowCommerce && <div className="settings-plan-summary">
-              <p className="settings-metric-label">Your plan</p>
-              <div className="settings-plan-title"><h3>{subscription?.name || "Pay as you go"}</h3>{subscription && <span className="settings-plan-status">{subscriptionStatus(subscription)}</span>}</div>
-              {subscription ? <>
-                <p><strong>{subscription.remaining} of {subscription.allowance}</strong> monthly reports available</p>
-                {monthlyActive && !subscription.paidPeriod && <p className="settings-plan-note">Your paid report allowance is awaiting confirmation. Refresh your balance shortly.</p>}
-                {monthlyActive && renewalDate && <p>{subscription.cancelAtPeriodEnd ? "Plan ends" : "Renews"} {renewalDate}</p>}
-                {!monthlyActive && <p>Monthly reports are unavailable. Your credits are still available for reports.</p>}
-              </> : <p>Get credits when you need them, or choose a monthly report allowance.</p>}
-              <div className="settings-actions">
-                <ExternalWebsiteLink className="settings-button" href="https://www.signaltuner.com/plans">View plans on website</ExternalWebsiteLink>
-                {account.isCustomer && <ExternalWebsiteLink className="settings-billing-link" href={BILLING_PORTAL}>Manage billing on Stripe</ExternalWebsiteLink>}
-              </div>
-            </div>}
-          </div>
-          <PaymentDisclosure className="settings-field-help" />
-          <div className="settings-account-footer"><span><strong>{account.availableReports}</strong> reports available in total</span><span>Team credits are used first, then your monthly allowance, then personal credits.</span></div>
+          <h3>{subscription?.name || "Free account"}</h3>
+          <p>Status: {subscription ? subscriptionStatus(subscription) : "No subscription"}</p>
+          <p>{account.role === "purchaser" ? "Subscription purchaser" : account.role === "member" ? "Subscription member" : "Personal account"}</p>
+          {!account.paidFeaturesAvailable && account.freeAnalysesRemaining !== undefined && <p>Monthly free analysis + report: {account.freeAnalysesRemaining} of 1 remaining.{account.freeAnalysisResetsAt && ` Resets ${new Date(account.freeAnalysisResetsAt).toLocaleDateString(undefined, { timeZone: "UTC" })} UTC.`}</p>}
+          <p>{account.paidFeaturesAvailable ? "Full analyses and reports are included." : "Free accounts include one analysis + report each UTC calendar month, for yourself or another user. Unused allowances do not carry over. Free Test Analysis remains available."}</p>
+          {allowCommerce && <div className="settings-actions">
+            <ExternalWebsiteLink className="settings-button" href="https://www.signaltuner.com/settings">Manage subscription on website</ExternalWebsiteLink>
+            <ExternalWebsiteLink className="settings-button" href="https://www.signaltuner.com/plans">View plans on website</ExternalWebsiteLink>
+          </div>}
         </>}
       </section>
 

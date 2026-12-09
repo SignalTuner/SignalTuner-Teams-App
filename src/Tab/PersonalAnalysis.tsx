@@ -109,7 +109,7 @@ export default function PersonalAnalysis({ api, userId, displayName, credits, lo
         const status = (reason as { status?: number }).status;
         const rejected = status && status < 500 && status !== 408;
         if (submitted && rejected) { sessionStorage.removeItem(pendingAnalysisKey(userId)); setPending(null); }
-        setError(status === 402 ? "No report allowance is available. Test Analysis remains available on supported connected desktops."
+        setError(status === 402 ? "Your monthly free analysis + report has been used; wait until next month or view plans. Test Analysis remains available on supported connected desktops."
           : status === 429 ? analysisRateLimitMessage(reason instanceof Error ? reason.message : null)
           : rejected ? "The request was declined. Check desktop availability and report allowance, then select an analysis action to try again."
           : "The request could not be confirmed. Select the same analysis action to safely check it again.");
@@ -138,10 +138,10 @@ export default function PersonalAnalysis({ api, userId, displayName, credits, lo
       <div className="participantActions personalAnalysisActions" role="group" aria-label="Your analysis actions">
         <button className="secondaryButton" type="button" title="Five-minute analysis without using report allowance. No PDF or email."
           disabled={blocked} onClick={() => void submit("Test")}>Test Analysis</button>
-        <span className="remoteAnalysisAction"><button className="meetingAnalyzeButton" type="button" title="One report credit. Your PDF is emailed when ready."
+        <span className="remoteAnalysisAction"><button className="meetingAnalyzeButton" type="button" title="Uses your monthly free allowance or subscription. Your PDF is emailed when ready."
           disabled={blocked} aria-haspopup="dialog" onClick={() => { setError(""); setReportOpen(true); onCreditsChanged(); }}>Analysis + Report</button></span>
-        <p className="personalAnalysisCredits">Available credits: <strong>{credits === null ? "Unavailable" : credits}</strong></p>
-        {credits === 0 && <p className="personalAnalysisHint">No report allowance is available. Test Analysis remains available on supported connected desktops.</p>}
+        <p className="personalAnalysisCredits">Analysis + report access: <strong>{credits === null ? "Unavailable" : credits > 0 ? "Available" : "Monthly allowance used; view plans"}</strong></p>
+        {credits === 0 && <p className="personalAnalysisHint">Your monthly free analysis + report has been used; wait until next month or view plans. Test Analysis remains available on supported connected desktops.</p>}
         {desktop.loading ? <p role="status">Checking your desktop…</p> : !desktop.data?.connected ? <p className="personalAnalysisHint">Connect your desktop client to start an analysis.</p>
           : !desktop.data.supportsTestAnalysis && <p className="personalAnalysisHint">Update your desktop client to run Test Analysis.</p>}
         {desktop.error && <p role="alert" className="remoteAnalysisError">{desktop.error} <button className="textButton" onClick={desktop.refresh}>Retry availability</button></p>}
@@ -150,13 +150,13 @@ export default function PersonalAnalysis({ api, userId, displayName, credits, lo
     <AnalysisConfirmationDialog open={reportOpen} name={displayName || "you"} credits={credits} loadingCredits={loadingCredits}
       busy={busy} error={error === connectionError ? "" : error} onClose={() => setReportOpen(false)} selfAnalysis>
       <SelfAnalysisDesktopSetup api={api} userId={userId} recovering={pending?.mode === "Report"}>
-        <footer><button type="button" className="meetingAnalyzeButton" disabled={blocked} onClick={() => void submit("Report")}>Request analysis · 1 credit</button></footer>
+        <footer><button type="button" className="meetingAnalyzeButton" disabled={blocked} onClick={() => void submit("Report")}>Request analysis</button></footer>
       </SelfAnalysisDesktopSetup>
     </AnalysisConfirmationDialog>
     <AnalysisSection title={`Analysis for ${displayName || "you"}`} expanded={expanded} onToggle={() => setExpanded(value => !value)}>
       {request && <p className={["Running", "Cancelled"].includes(request.state) ? "remoteAnalysisProgress" : "personalAnalysisStatus"} aria-live="polite">
         {request.state === "Cancelled" ? <AnalysisCanceled /> : <span>{request.state === "Completed" && request.mode === "Test"
-          ? "Test complete. No report generated or credit used."
+          ? "Test complete. No report generated."
           : ["Approved", "Pending"].includes(request.state) ? "Waiting for your desktop to start."
           : remoteAnalysisLabels[request.state] || request.state}</span>}
         {request.state === "Running" && <AnalysisCountdown key={request.requestId} telemetry={request.liveTelemetry} />}

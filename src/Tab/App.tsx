@@ -2101,17 +2101,17 @@ function CreditRequiredModal({
         <header className="incidentModalHeader">
           <div>
             <span className="eyebrow">Account notification</span>
-            <h2 id="credit-required-title">Report allowance unavailable</h2>
+            <h2 id="credit-required-title">Monthly allowance used</h2>
           </div>
-          <button aria-label="Dismiss credit notification" className="modalCloseButton" onClick={onClose} type="button">
+          <button aria-label="Dismiss subscription notification" className="modalCloseButton" onClick={onClose} type="button">
             X
           </button>
         </header>
         <div className="incidentModalBody">
           <p className="creditRequiredMessage">
-            This analysis needs an allowance of {prompt.requiredCredits} reports. You have {prompt.availableCredits} available.
+            Your free analysis + report for this month has been used. Wait until next month or choose a subscription.
           </p>
-          <p>Test Analysis remains available on supported connected desktops without using report allowance.</p>
+          <p>Test Analysis remains available on supported connected desktops with your free account.</p>
           <div className="creditRequiredActions">
             {allowCommerce && <button className="primaryButton" onClick={onOpenSettings} type="button">
               Open Settings

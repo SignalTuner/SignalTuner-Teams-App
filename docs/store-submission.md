@@ -1,5 +1,9 @@
 # Public Microsoft Teams Store preparation
 
+## Seat billing package 1.0.25 (2026-12-08)
+
+Prepared `appPackage/build/SignalTuner-production-1.0.25.zip` (10,712 bytes), SHA-256 93a72a71345a9b589da8d3d7a47e8815395e827a0ada3a34cef2c1177e5abd8b. Only version and the obsolete report-credit sentence changed; reports now require an active subscription. Production input/icon preflight and exact comparison to 1.0.24 passed, and all three ZIP entry bytes were verified. Identities, origins, permissions and icons are unchanged. The hosted seat interface is deployed independently. Package upload/certification remains outstanding in Partner Center > Marketplace offers > Microsoft 365 and Copilot > SignalTuner > Packages. No public submission was performed.
+
 ## Production package 1.0.24: company-domain legal links (2026-11-20)
 
 Generated at the user's request: `appPackage/build/SignalTuner-production-1.0.24.zip`

@@ -18,6 +18,7 @@ The current project map is:
 | SignalTuner service-status SEO frontend | `C:\Users\georg\source\repos\is-service-down` | SEO-friendly public service-status/front-door experience that should share style, messaging patterns, and browser functionality with the website where applicable | React SPA / Create React App; this repository owns SEO-oriented public status pages and domain-specific frontend behavior |
 | SignalTuner Microsoft Teams app | `C:\Users\georg\source\repos\SignalTuner Teams App` | Teams tab/meeting experience, Teams context, Teams SSO initiation, manifests, and Teams-specific UI | React/Vite static frontend on DreamHost Apache; Microsoft 365/Teams Agents Toolkit and Node.js for local debugging |
 | SignalTuner Zoom app | `C:\Users\georg\source\repos\SignalTuner Zoom App` | Zoom Apps SDK, meeting/personal experience, native invitations and Zoom-specific UI | React/TypeScript/Vite frontend; SignalTuner backend owns Zoom verification and installation OAuth |
+| SignalTuner Webex app | `C:\Users\georg\source\repos\SignalTuner Webex App` | Webex embedded meeting/space experience, native sharing and Webex-specific UI | React/TypeScript/Vite; backend owns signed Webex context verification and persistent meeting enrollment |
 
 The project map may expand. When another SignalTuner client, service, website, integration, deployment project, or shared package is discovered, evaluate whether it belongs in this map and tell the user when the shared documentation should be updated.
 
@@ -28,12 +29,12 @@ Its checkout is included in this workspace for reading and cross-project referen
 only. Do not edit its files (including documentation or `AGENTS.md`), install
 dependencies, build, run, package, sign, or publish the macOS project on this
 Windows PC. Implementation work belongs in the macOS development environment.
-Maintain the local project map and this restriction in the six writable sibling
+Maintain the local project map and this restriction in the seven writable sibling
 repositories; leave the macOS checkout unchanged.
 
 ### Local path maintenance
 
-The paths above are operational development metadata and must remain synchronized across the six writable sibling `AGENTS.md` files and `SignalTuner.code-workspace`. The reference-only macOS checkout is excluded from documentation edits on this Windows PC.
+The paths above are operational development metadata and must remain synchronized across the seven writable sibling `AGENTS.md` files and `SignalTuner.code-workspace`. The reference-only macOS checkout is excluded from documentation edits on this Windows PC.
 
 When any SignalTuner project is moved, renamed, cloned to a new canonical location, or otherwise changes its local directory:
 
@@ -126,6 +127,7 @@ Use these ownership rules:
 | SEO-friendly public status/front-door pages and domain-specific public website variants | SignalTuner service-status SEO frontend, aligned with SignalTuner website frontend style and shared browser functionality |
 | Teams context, Teams manifests, Teams-specific UI, and Teams SSO initiation | SignalTuner Microsoft Teams app |
 | Zoom Apps context, native invitations, Home URL and Zoom-specific UI | SignalTuner Zoom app; backend owns context validation and installation OAuth |
+| Webex embedded context, sharing and Webex-specific UI | SignalTuner Webex app; backend owns signed-context verification and meeting access |
 | Deployed secrets and credentials | Approved secret/configuration stores; never source files or `AGENTS.md` |
 | Exact build/test commands | The relevant repository's solution, project, and package manifests |
 | Production configuration | The relevant deployment platform and checked-in non-secret templates |
@@ -187,7 +189,7 @@ When a database change is requested:
     - Update `database/schema.sql` to the confirmed live structure.
     - Add an entry to `database/SCHEMA_CHANGELOG.md`.
     - Re-run relevant tests and schema checks.
-    - Update all six `AGENTS.md` files only when shared database instructions, paths, ownership, or conventions changed.
+    - Update all seven `AGENTS.md` files only when shared database instructions, paths, ownership, or conventions changed.
 
 Never include production rows, personal data, credentials, hostnames, GTID state, or full data dumps in the repository. Do not commit the supplied source dump. Keep migration scripts and `schema.sql` structure-only.
 
@@ -229,7 +231,7 @@ SignalTuner components may be deployed or installed independently. Design shared
 - Prefer adding before removing.
 - Prefer optional fields with safe defaults over immediate renames/removals.
 - Keep old API routes or fields during a documented transition when released clients still depend on them.
-- Do not assume the WPF client, macOS client, website, service-status SEO frontend, Teams app, Zoom app, and backend can be deployed simultaneously.
+- Do not assume the WPF client, macOS client, website, service-status SEO frontend, Teams app, Zoom app, Webex app, and backend can be deployed simultaneously.
 - Explicitly identify minimum compatible versions when compatibility changes.
 - For database migrations, distinguish expand, migrate/backfill, and contract/removal phases when appropriate.
 - Avoid destructive changes until all known consumers have migrated.
@@ -581,6 +583,99 @@ Azure setting is required. See the same document for verification and rollback.
 The unrelated Microsoft 365 monitoring migration remains pending. SEO has no
 authenticated telemetry viewer and needs no application release.
 
+### Webex embedded app (private sandbox running, 2026-12-06)
+
+The Webex app lives at `C:\Users\georg\source\repos\SignalTuner Webex App`.
+It adapts the Teams/Zoom dashboard with the official Webex Embedded Apps 2.x SDK.
+SignalTuner account sign-in stays separate from Webex context. The backend owns
+`POST /api/webex/meetings/join`, signed-token verification and explicit enrollment
+in existing WebMeetingSessions/WebMeetingParticipants using Webex service ID 7.
+Only a verified derived conference claim identifies a meeting; SDK names, emails,
+roles, reusable meeting IDs and shared URLs never authorize account access.
+Space tabs show personal dashboards and do not create meeting membership.
+No migration is required. Existing analytics use unknown source until a separately
+approved source/schema expansion; download attribution is not emitted by this app.
+See `signaltuner-back/docs/webex-app.md` and Webex `docs/webex-local-test.md`.
+Deploy/configure all backend instances before the Webex frontend. Integration is
+disabled by default; keep WebexApp:MeetingKey server-side and stable on rollback.
+On 2026-12-06, the user-approved private sandbox registration and development
+tunnel were created. At the user's request, the existing production backend
+was backed up, updated and configured for Webex. Native Windows launch,
+separate SignalTuner sign-in, signed meeting enrollment with Webex PII sharing
+declined, and participant connectivity were verified. No SQL was required.
+The frontend requires this PC's Vite server and tunnel; it is not a public
+App Hub release. Multi-participant sharing, space tabs, recurring/breakout
+isolation and paid workflows remain unverified. Keep the server MeetingKey
+stable; see the two Webex documents for exact settings, restart and rollback.
+
+### Seat subscriptions (production rollout, 2026-12-08)
+
+The backend owns seat pricing, purchaser/member authorization, paid entitlements
+and Stripe reconciliation. Only the website offers checkout and management.
+Seat membership is independent of devices, teams, meetings and telemetry access.
+Paid seats receive unmetered formerly credit-gated features. Legacy numeric fields
+exist only for installed-client compatibility, never as displayed balances.
+Preserve free Test Analysis, consent/privacy boundaries and concurrency controls.
+
+The user authorized production deployment and directed all existing accounts to
+be unpaid, stating none were real customers. One legacy recurring subscription
+was canceled without a final charge/proration; obsolete products were archived,
+three legacy plan markers cleared, and historical ledgers/balances preserved
+without paid access. Verification found 54 active accounts unpaid and no seats.
+Live catalog, restricted portal, webhook, production Azure settings, backend,
+website, signed WPF 3.0.14.0 and Teams frontend are deployed. New Zoom/Webex hosts
+are deployed with HTTPS, framing/CORS and private app URL registrations verified;
+native signed-in acceptance remains separate.
+
+The agent executed and verified `20261207_1200_seat_subscriptions.sql` on live
+MySQL: eleven Seat tables, twenty new guards and 104 total deletion triggers.
+On 2026-12-08 the user confirmed success and authorized recording it as applied.
+The unchanged migration is now under `applied`; `schema.sql` and the changelog
+record its structure without production rows or runtime protocol state. No live
+SQL or deployment was repeated for bookkeeping. Three unrelated migrations remain
+pending (Microsoft 365 monitoring, visitor dimensions and status-site analytics).
+A read-only live check also found the self-deletion routine still expects 84
+rather than 104 guards. The separate correction
+`20261208_1800_seat_self_deletion.sql` is prepared and locally tested but remains
+pending; no production SQL was run for it, and the canonical routine stays unchanged.
+Real Stripe test-mode lifecycle and all four
+hosted Sandbox checkouts passed. Azure availability monitoring and its alert are
+enabled; actual alert delivery and hosted paid-seat/Brevo acceptance remain open. See backend
+`docs/seat-subscriptions.md` for exact resources, API, evidence and limitations.
+Backend deployment precedes website/client releases. Preserve seat enforcement,
+webhooks, reconciliation, audit history and deletion guards during rollback.
+macOS implementation/release is still required in its macOS environment; its
+checkout on Windows remains reference-only and unchanged.
+
+### Monthly free analysis and report (production rollout, 2026-12-09)
+
+With seat billing enabled, every active account without paid access receives one
+analysis plus its report per UTC calendar month, for itself or another authorized
+user. The allowance is separate from historical balances, never accumulates, is
+available immediately to new accounts, and needs no first-day worker. Paid seats
+remain unmetered. Existing consent, visibility, device and concurrency rules apply.
+The requester spends the allowance; report generation/delivery does not spend it
+again. A canceled/failed remote request restores only its original reservation.
+Account/email consumption markers prevent same-month resets through email edits,
+account recreation, subscription changes or request retries.
+
+See `signaltuner-back/docs/monthly-free-analysis.md`. At the user's explicit request,
+the agent applied and verified the five additive production columns on 2026-12-09,
+then deployed the backend, website, Teams, Zoom, Webex and signed Windows 3.0.15.0.
+The existing protected staging website preview was also updated; the user chose
+not to provision a staging backend. Production health, deployed artifacts, CORS,
+authentication boundaries and the Windows feed/signature passed verification.
+No Azure setting, manifest, legacy balance or unrelated migration was changed.
+`database/migrations/pending/20261209_1200_monthly_free_analysis.sql` stays pending
+for bookkeeping until the user confirms live success; schema.sql is unchanged.
+Retain all monthly claim markers and the additive columns during rollback.
+Existing numeric API fields remain compatible; explicit paid access stays false
+for free users. macOS remains read-only here: its numeric report flow can consume
+the allowance, while native presentation/release validation belongs in the macOS
+environment. Installed upgrades, signed-in native workflows and actual report
+email delivery remain unverified. This policy supersedes the older free-credit
+and paid-only report descriptions when seat billing is enabled.
+
 ## Confirmation gates
 
 Obtain explicit user approval before performing or finalizing any of the following:
@@ -642,7 +737,7 @@ Update documentation when changing:
 - Shared vendors, libraries, and operational providers.
 - Domain terminology.
 
-Shared changes must be reflected consistently in all six `AGENTS.md` files. Project-specific changes belong only in the affected repository's project section unless they alter an ecosystem rule.
+Shared changes must be reflected consistently in all seven `AGENTS.md` files. Project-specific changes belong only in the affected repository's project section unless they alter an ecosystem rule.
 
 ## Agent completion report
 
